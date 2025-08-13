@@ -1,14 +1,14 @@
 #ifndef _STATE_H
 #define _STATE_H
 
-#include "stringer.h"
+#include <string>
 
 typedef struct
 {
     float time_of_last_bksp;
     bool is_minimized;
-    String *active_query;
-    String *last_search;
+    std::string active_query;
+    std::string last_search;
 } State;
 
 #endif // _STATE_H

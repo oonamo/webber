@@ -1,15 +1,24 @@
 cmake_minimum_required(VERSION 3.16)
-project(Webber C)
+project(Webber CXX)
+set(CMAKE_CXX_STANDARD 20)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+include(FetchContent)
+
+FetchContent_Declare(
+    argparse
+    GIT_REPOSITORY https://github.com/p-ranav/argparse.git
+)
+FetchContent_MakeAvailable(argparse)
 
 include_directories(${CMAKE_SOURCE_DIR}/lib/raylib/include/)
 link_directories(${CMAKE_SOURCE_DIR}/lib/raylib/lib/)
 
+# src/stringer.c
 add_executable(Webber
-  src/main.c
-  src/stringer.c
-  src/keyboard.c
+  src/main.cpp
+  src/keyboard.cpp
 )
 
-target_link_libraries(Webber raylib opengl32 gdi32 winmm)
+target_link_libraries(Webber raylib opengl32 gdi32 winmm argparse)

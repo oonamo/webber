@@ -1,9 +1,9 @@
-#include "actions.h"
-#include "keyboard.h"
 #include "raylib.h"
 #include "state.h"
-#include "stringer.h"
-#include <stdint.h>
+#include "actions.h"
+#include "keyboard.h"
+
+#include <argparse/argparse.hpp>
 
 #define INIT_QUERY_CAP 20
 
@@ -13,9 +13,11 @@ int main(void)
 {
     SetTraceLogLevel(LOG_LEVEL);
     State state = {0};
+    std::string active_query;
+    active_query.reserve(INIT_QUERY_CAP);
 
-    state.active_query = StringWithCapacity(INIT_QUERY_CAP);
-    state.last_search = NULL;
+    state.active_query = active_query;
+    state.last_search = std::string();
 
     InitWindow(0, 0, "Webber");
     SetWindowFocused();
@@ -30,7 +32,8 @@ int main(void)
     SetWindowSize(win_width, win_height);
     SetWindowPosition(win_width / 2, win_height / 2);
 
-    Vector2 pos = {win_width / 2.0, win_height / 2.0};
+    Vector2 pos = {static_cast<float>(win_width / 2.0),
+                   static_cast<float>(win_height / 2.0)};
     Color green = {20, 160, 133, 255};
 
     bool should_exit = false;
@@ -50,17 +53,13 @@ int main(void)
             should_exit = true;
         }
 
-        DrawText(state.active_query->rawstr, win_width / 2, win_height / 2, 20,
+        DrawText(state.active_query.c_str(), win_width / 2, win_height / 2, 20,
                  green);
 
         EndDrawing();
     }
 
     CloseWindow();
-
-    StringDestroy(state.active_query);
-    TraceLog(LOG_DEBUG, "deleted active query");
-    StringDestroy(state.last_search);
     TraceLog(LOG_DEBUG, "deleted last search");
     return 0;
 }

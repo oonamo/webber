@@ -1,7 +1,6 @@
 #include "actions.h"
 #include "raylib.h"
 #include "state.h"
-#include "stringer.h"
 #include <stdint.h>
 
 #ifndef BKSP_POLL_SINGLE
@@ -19,7 +18,7 @@ static inline uint8_t HandleNominalKeys(State *state)
     int cur_key;
     while ((cur_key = GetCharPressed()) != 0)
     {
-        StringAppendChar(state->active_query, cur_key);
+        state->active_query.push_back(static_cast<char>(cur_key));
     }
 
     return 0;
@@ -34,14 +33,20 @@ static inline uint8_t HandleBksp(State *state)
         time_of_last_bksp > BKSP_POLL_REPEAT)
     {
         ResetBkspTime(state);
-        StringPop(state->active_query);
+        if (state->active_query.length() != 0)
+        {
+            state->active_query.pop_back();
+        }
         return 0;
     }
 
     if (IsKeyDown(KEY_BACKSPACE) && time_of_last_bksp > BKSP_POLL_SINGLE)
     {
         ResetBkspTime(state);
-        StringPop(state->active_query);
+        if (state->active_query.length() != 0)
+        {
+            state->active_query.pop_back();
+        }
         return 0;
     }
 
@@ -50,15 +55,13 @@ static inline uint8_t HandleBksp(State *state)
 
 static inline uint8_t HandleEnter(State *state)
 {
-    if (IsKeyPressed(KEY_ENTER) && !StringIsEmpty(state->active_query))
+    if (IsKeyPressed(KEY_ENTER) && !state->active_query.empty())
     {
-        String *query = StringFromRaw(DEFAULT_SEARCH_QUERY);
-        StringAppend(query, state->active_query);
-        OpenURL(query->rawstr);
-
-        StringDestroy(state->last_search);
+        std::string query = DEFAULT_SEARCH_QUERY;
+        query.append(state->active_query);
+        TraceLog(LOG_INFO, "Query: '%s'", query.c_str());
+        OpenURL(query.c_str());
         state->last_search = query;
-
         return REQUEST_EXIT;
     }
 

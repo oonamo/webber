@@ -1,6 +1,10 @@
 #include "stringer.h"
 #include <string.h>
 
+#ifdef __cplusplus
+#define restrict
+#endif
+
 static void _concatfast(char *restrict s1, const char *restrict s2, size_t n,
                         size_t start)
 {

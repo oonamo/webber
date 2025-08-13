@@ -1,9 +1,7 @@
-#ifndef _KEYBOARD_H
-#define _KEYBOARD_H
+#ifndef __KEYS_H
+#define __KEYS_H
 #include "state.h"
-#include "stdint.h"
+#include <stdint.h>
 
 uint8_t HandleKeys(State *state);
-
-void SetKeybindHook();
 #endif
