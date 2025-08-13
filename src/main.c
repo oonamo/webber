@@ -33,11 +33,12 @@ int main(void)
     Vector2 pos = {win_width / 2.0, win_height / 2.0};
     Color green = {20, 160, 133, 255};
 
-    bool shouldExit = false;
+    bool should_exit = false;
 
-    while (!WindowShouldClose() && !shouldExit)
+    while (!WindowShouldClose() && !should_exit)
     {
         BeginDrawing();
+
         state.time_of_last_bksp += GetFrameTime();
         ClearBackground(RAYWHITE);
 
@@ -46,11 +47,13 @@ int main(void)
         if (requests & REQUEST_EXIT)
         {
             TraceLog(LOG_DEBUG, "Exiting...");
-            shouldExit = true;
+            should_exit = true;
         }
 
         DrawText(state.active_query->rawstr, win_width / 2, win_height / 2, 20,
                  green);
+
+        EndDrawing();
     }
 
     CloseWindow();
