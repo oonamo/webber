@@ -51,9 +51,6 @@ int main(void)
 
         DrawText(state.active_query->rawstr, win_width / 2, win_height / 2, 20,
                  green);
-
-    end_draw:
-        EndDrawing();
     }
 
     CloseWindow();
