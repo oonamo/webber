@@ -1,7 +1,3 @@
-#ifndef _WIN32
-#error Not yet supported for platforms other then windows!
-#endif
-
 #include "actions.h"
 #include "keyboard.h"
 #include "raylib.h"
@@ -37,28 +33,20 @@ int main(void)
     Vector2 pos = {win_width / 2.0, win_height / 2.0};
     Color green = {20, 160, 133, 255};
 
-    while (!WindowShouldClose())
+    bool shouldExit = false;
+
+    while (!WindowShouldClose() && !shouldExit)
     {
         BeginDrawing();
         state.time_of_last_bksp += GetFrameTime();
         ClearBackground(RAYWHITE);
 
-        if (state.is_minimized)
-        {
-            goto end_draw;
-        }
-
         uint8_t requests = HandleKeys(&state);
 
-        if (requests & REQUEST_MINIMIZE)
+        if (requests & REQUEST_EXIT)
         {
-            // if (!IsWindowHidden())
-            // {
-            // SetWindowState(FLAG_WINDOW_HIDDEN);
-            // MinimizeWindow();
-            // }
-            // state.is_minimized = true;
-            // TraceLog(LOG_INFO, "is minimized!\n");
+            TraceLog(LOG_DEBUG, "Exiting...");
+            shouldExit = true;
         }
 
         DrawText(state.active_query->rawstr, win_width / 2, win_height / 2, 20,
