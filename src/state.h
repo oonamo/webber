@@ -32,6 +32,7 @@ public:
     inline float GetMoveTime() const { return this->_time_of_last_move; }
 
     void AddToQuery(char c) { _active_query.push_back(c); }
+    void AddToQuery(char c, size_t pos) { _active_query.insert(pos, 1, c); }
     void AddToQuery(std::string s) { _active_query.append(s); }
 
     void PopQuery()
