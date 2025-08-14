@@ -74,8 +74,8 @@ public:
     void SetPlaceholderColor(Color color);
 
     std::string GetPlaceholder();
-    void Render(const State &staet) const override;
-    virtual void Update(State &staet) override;
+    void Render(const State &state) const override;
+    virtual void Update(State &state) override;
 
 private:
     // void HandleInput();
