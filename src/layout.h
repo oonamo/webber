@@ -1,0 +1,109 @@
+#ifndef _LAYOUT_H
+#define _LAYOUT_H
+
+#include "raylib.h"
+#include "state.h"
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace Webber
+{
+
+class Element
+{
+public:
+    virtual void Render(const State &state) const {}
+    virtual void Update(State &state) {}
+
+    const Color GetColor() const { return this->color; }
+    const Font GetFont() const { return this->font; }
+    const int GetPadding() const { return this->padding; }
+    const int GetMargin() const { return this->margin; }
+
+    virtual void SetColor(Color color) { this->color = color; };
+    virtual void SetFont(Font font) { this->font = font; };
+    virtual void SetPadding(int padding) { this->padding = padding; }
+    virtual void SetMargin(int margin) { this->margin = margin; }
+
+    virtual ~Element() = default;
+
+private:
+    Color color;
+    Font font;
+    int padding;
+    int fontSize;
+    int margin;
+};
+
+class Container : public Element
+{
+public:
+    Container(int _width, int _height, int _pos_x, int _pos_y);
+    Container(Rectangle rect) : object(rect) {}
+    Container(const Container &other) { this->object = other.object; }
+
+    virtual void Render(const State &state) const override;
+    virtual void Update(State &staet) override;
+
+    void SetWidth(int _width);
+    void SetHeight(int _height);
+    void SetPos(Vector2 &pos);
+    void SetPosX(int x);
+    void SetPosY(int y);
+
+    // virtual void SetPadding(int padding) override {}
+    // virtual void SetMargin(int margin) override {}
+
+    int GetWidth() const;
+    int GetHeight() const;
+    Vector2 GetPos() const;
+    int GetPosX() const;
+    int GetPosY() const;
+
+private:
+    Rectangle object;
+};
+
+class TextBox : public Element
+{
+public:
+    TextBox(std::string placeholder, std::shared_ptr<Container> parent,
+            std::string &text_ref, int padding);
+    void SetPlaceholder(std::string placeholder);
+    void SetPlaceholderColor(Color color);
+
+    std::string GetPlaceholder();
+    void Render(const State &staet) const override;
+    virtual void Update(State &staet) override;
+
+private:
+    // void HandleInput();
+    std::shared_ptr<Container> parent;
+
+    Color placeholder_color;
+    std::string placeholder;
+
+    size_t cursor_pos = 0;
+    std::string &text_ref;
+    Rectangle inner_rect;
+    Rectangle rect;
+};
+
+class Layout
+{
+public:
+    void Render(const State &staet);
+    void AddComponent(std::shared_ptr<Element> element);
+
+    void Update(State &staet);
+
+    ~Layout() = default;
+
+private:
+    std::vector<std::shared_ptr<Element>> components;
+};
+
+} // namespace Webber
+
+#endif

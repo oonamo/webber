@@ -10,7 +10,12 @@ FetchContent_Declare(
     argparse
     GIT_REPOSITORY https://github.com/p-ranav/argparse.git
 )
-FetchContent_MakeAvailable(argparse)
+FetchContent_Declare(
+    tomlplusplus
+    GIT_REPOSITORY https://github.com/marzer/tomlplusplus.git
+    GIT_TAG        v3.4.0
+)
+FetchContent_MakeAvailable(argparse tomlplusplus)
 
 include_directories(${CMAKE_SOURCE_DIR}/lib/raylib/include/)
 link_directories(${CMAKE_SOURCE_DIR}/lib/raylib/lib/)
@@ -18,7 +23,7 @@ link_directories(${CMAKE_SOURCE_DIR}/lib/raylib/lib/)
 # src/stringer.c
 add_executable(Webber
   src/main.cpp
-  src/keyboard.cpp
+  src/layout.cpp
 )
 
-target_link_libraries(Webber raylib opengl32 gdi32 winmm argparse)
+target_link_libraries(Webber raylib opengl32 gdi32 winmm argparse tomlplusplus::tomlplusplus)

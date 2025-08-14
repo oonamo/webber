@@ -2,13 +2,53 @@
 #define _STATE_H
 
 #include <string>
+#include <vector>
 
-typedef struct
+class State
 {
-    float time_of_last_bksp;
-    bool is_minimized;
-    std::string active_query;
-    std::string last_search;
-} State;
+private:
+    float _time_of_last_bksp;
+    float _time_of_last_move;
+    bool _is_complete = false;
+    std::string _active_query;
+    std::vector<std::string> _previous_queries;
+
+public:
+    State() = default;
+    inline std::vector<std::string> &get_prev_query_ref()
+    {
+        return this->_previous_queries;
+    };
+
+    inline std::string &GetQueryRef() { return this->_active_query; };
+    inline std::string GetQuery() const { return this->_active_query; };
+
+    inline void AddFrameTime(float dt) { this->_time_of_last_bksp += dt; }
+
+    inline void ResetBKSPTime() { this->_time_of_last_bksp = 0; }
+    inline float GetBKSPTime() const { return this->_time_of_last_bksp; }
+
+    inline void ResetMoveTime() { this->_time_of_last_move = 0; }
+    inline float GetMoveTime() const { return this->_time_of_last_move; }
+
+    void AddToQuery(char c) { _active_query.push_back(c); }
+    void AddToQuery(std::string s) { _active_query.append(s); }
+
+    void PopQuery()
+    {
+        if (!this->_active_query.empty())
+        {
+            this->_active_query.pop_back();
+        }
+    }
+
+    void SetQuery(std::string query) { this->_active_query = query; }
+
+    void RequestExit() { this->_is_complete = true; };
+
+    bool ShouldExit() const { return this->_is_complete; }
+
+    bool DidEnter() const { return this->_is_complete; }
+};
 
 #endif // _STATE_H
