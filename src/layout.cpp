@@ -169,8 +169,11 @@ void TextBox::Render(const State &state) const
 
 enum MoveDirection
 {
-    LEFT = -1,
-    RIGHT = 1,
+    NO_MOVE = -1,
+    LEFT,
+    RIGHT,
+    BEGINNING,
+    END,
 };
 
 static size_t HandleMove(State &state)
@@ -189,7 +192,17 @@ static size_t HandleMove(State &state)
         return MoveDirection::RIGHT;
     }
 
-    return 0;
+    if (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_A))
+    {
+        return MoveDirection::BEGINNING;
+    }
+
+    if (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_E))
+    {
+        return MoveDirection::END;
+    }
+
+    return MoveDirection::NO_MOVE;
 }
 
 void TextBox::Update(State &state)
@@ -236,18 +249,35 @@ void TextBox::Update(State &state)
 
     size_t move_direction = HandleMove(state);
 
-    if (move_direction == MoveDirection::LEFT && this->cursor_pos != 0)
+    switch (move_direction)
     {
-        this->cursor_pos--;
+    case MoveDirection::LEFT:
+        if (this->cursor_pos != 0)
+        {
+            this->cursor_pos--;
+        }
+        break;
+    case MoveDirection::RIGHT:
+        if (this->cursor_pos != this->text_ref.length())
+        {
+            this->cursor_pos++;
+        }
+        break;
+    case MoveDirection::BEGINNING:
+        this->cursor_pos = 0;
+        break;
+    case MoveDirection::END:
+        this->cursor_pos = this->text_ref.length();
+        break;
+    default:
+        break;
+    }
+
+    if (move_direction != MoveDirection::NO_MOVE)
+    {
         state.ResetMoveTime();
     }
 
-    if (move_direction == MoveDirection::RIGHT &&
-        this->cursor_pos != this->text_ref.length())
-    {
-        this->cursor_pos++;
-        state.ResetMoveTime();
-    }
 
     if (IsKeyPressed(KEY_ENTER) && !state.GetQueryRef().empty())
     {
