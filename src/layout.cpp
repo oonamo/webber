@@ -99,26 +99,55 @@ void TextBox::SetPlaceholder(std::string placeholder)
 }
 std::string TextBox::GetPlaceholder() { return this->placeholder; }
 
-// TODO: Clean up this constructor
-TextBox::TextBox(std::string placeholder, std::shared_ptr<Container> parent,
-                 TextBox::CursorType cursor, std::string &text_ref, int padding,
-                 TextBoxFontConfig font_config)
-    : placeholder(placeholder), parent(std::move(parent)), text_ref(text_ref),
-      cursor_type(cursor)
+TextBox::TextBox(std::shared_ptr<Container> parent, TextBoxFontConfig font_cfg,
+                 std::string &text_ref, std::string placeholder)
+    : parent(std::move(parent)), text_ref(text_ref), font_config(font_cfg),
+      placeholder(placeholder)
 {
-    Rectangle this_rect;
-    this->font_config = font_config;
     this->SetFont(font_config.font);
-    this->SetPadding(padding);
-
-    this_rect.height = this->parent->GetHeight() - padding;
-    this_rect.width = this->parent->GetWidth() - padding;
-
-    this_rect.x = this->parent->GetPosX() + padding;
-    this_rect.y = this->parent->GetPosY() + padding;
-
-    this->rect = this_rect;
+    this->UpdateRect();
 }
+
+void TextBox::UpdateRect()
+{
+    int border_thickness = this->parent->GetBorderThickness();
+    int padding = this->GetPadding();
+
+    this->SetFont(font_config.font);
+    this->rect.height =
+        this->parent->GetHeight() - 2 * border_thickness - padding;
+    this->rect.width =
+        this->parent->GetWidth() - 2 * border_thickness - padding;
+    this->rect.x = this->parent->GetPosX() + border_thickness - padding;
+    this->rect.y = this->parent->GetPosY() + border_thickness - padding;
+}
+
+void TextBox::SetPadding(int padding)
+{
+    Element::SetPadding(padding);
+    UpdateRect();
+}
+// TODO: Clean up this constructor
+// TextBox::TextBox(std::string placeholder, std::shared_ptr<Container> parent,
+//                  TextBox::CursorType cursor, std::string &text_ref, int
+//                  padding, TextBoxFontConfig font_config)
+//     : placeholder(placeholder), parent(std::move(parent)),
+//     text_ref(text_ref),
+//       cursor_type(cursor)
+// {
+//     Rectangle this_rect;
+//     this->font_config = font_config;
+//     this->SetFont(font_config.font);
+//     // this->SetPadding(padding);
+//
+//     this_rect.height = this->parent->GetHeight() - padding;
+//     this_rect.width = this->parent->GetWidth() - padding;
+//
+//     this_rect.x = this->parent->GetPosX() + padding;
+//     this_rect.y = this->parent->GetPosY() + padding;
+//
+//     this->rect = this_rect;
+// }
 
 void TextBox::SetCursorType(CursorType type) { this->cursor_type = type; }
 void TextBox::SetCursorForeground(Color color) { this->cursor_fg = color; }

@@ -90,9 +90,8 @@ public:
         Box,
         Bar,
     };
-    TextBox(std::string placeholder, std::shared_ptr<Container> parent,
-            CursorType type, std::string &text_ref, int padding,
-            TextBoxFontConfig font_config);
+    TextBox(std::shared_ptr<Container> parent, TextBoxFontConfig font_cfg,
+            std::string &text_ref, std::string placeholder);
     void SetPlaceholder(std::string placeholder);
     void SetPlaceholderColor(Color color);
     void SetFontConfig(TextBoxFontConfig cfg);
@@ -101,6 +100,7 @@ public:
     void SetCursorBackground(Color color);
 
     virtual void SetFont(Font font) override;
+    virtual void SetPadding(int padding) override;
 
     std::string GetPlaceholder();
     void Render(const State &state) const override;
@@ -112,8 +112,7 @@ public:
 private:
     void RenderCursor(const State &state, Vector2 &text_size,
                       Rectangle &cursor_rect) const;
-    // void RenderBar(const State &state, Vector2 &text_size, Rectangle&
-    // cursor_rect) const;
+    void UpdateRect();
 
     std::shared_ptr<Container> parent;
 

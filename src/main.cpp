@@ -103,9 +103,9 @@ int main(int argc, char *argv[])
     TextBoxContainer->SetBorderThickness(5);
 
     auto TextBox = std::make_shared<Webber::TextBox>(
-        "Search", TextBoxContainer, Webber::TextBox::CursorType::Box,
-        state.GetQueryRef(), 50, font_config);
+        TextBoxContainer, font_config, state.GetQueryRef(), "Search");
 
+    TextBox->SetPadding(50);
     TextBox->SetCursorType(Webber::TextBox::CursorType::Bar);
     TextBox->SetMargin(40);
     TextBox->SetColor(BLACK);
