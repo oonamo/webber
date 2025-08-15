@@ -309,6 +309,39 @@ void TextBox::Update(State &state)
                  this->text_ref[this->cursor_pos - 1], this->cursor_pos);
     }
 
+    if (this->cursor_pos != 0 && !this->text_ref.empty() &&
+        (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_B)))
+    {
+        auto start_of_cword =
+            find_beginning_cword_or_prev(this->text_ref, this->cursor_pos - 1);
+
+        if (start_of_cword == std::string::npos)
+        {
+            this->cursor_pos = 0;
+        }
+        else
+        {
+            this->cursor_pos = start_of_cword;
+        }
+    }
+
+    if (this->cursor_pos != this->text_ref.length() &&
+        !this->text_ref.empty() &&
+        (IsKeyDown(KEY_LEFT_CONTROL) && IsKeyPressed(KEY_F)))
+    {
+        auto start_of_next_word =
+            find_beginning_next_word(this->text_ref, this->cursor_pos + 1);
+
+        if (start_of_next_word == std::string::npos)
+        {
+            this->cursor_pos = this->text_ref.length();
+        }
+        else
+        {
+            this->cursor_pos = start_of_next_word;
+        }
+    }
+
     if (!this->text_ref.empty() &&
         (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) &&
         IsKeyPressed(KEY_W))
