@@ -51,6 +51,7 @@ public:
     void SetPos(Vector2 &pos);
     void SetPosX(int x);
     void SetPosY(int y);
+    void SetBorderThickness(int t);
 
     // virtual void SetPadding(int padding) override {}
     // virtual void SetMargin(int margin) override {}
@@ -60,8 +61,12 @@ public:
     Vector2 GetPos() const;
     int GetPosX() const;
     int GetPosY() const;
+    int GetBorderThickness() const;
 
 private:
+    void DrawBorder() const;
+
+    int border_thickness;
     Rectangle object;
 };
 
@@ -92,6 +97,8 @@ public:
     void SetPlaceholderColor(Color color);
     void SetFontConfig(TextBoxFontConfig cfg);
     void SetCursorType(CursorType type);
+    void SetCursorForeground(Color color);
+    void SetCursorBackground(Color color);
 
     virtual void SetFont(Font font) override;
 
@@ -99,18 +106,22 @@ public:
     void Render(const State &state) const override;
     virtual void Update(State &state) override;
 
-    Color GetCursorColor() const;
+    Color GetCursorBackground() const;
+    Color GetCursorForeground() const;
 
 private:
-    void RenderCursor(const State &state, Vector2 &text_size, Rectangle& cursor_rect) const;
-    // void RenderBar(const State &state, Vector2 &text_size, Rectangle& cursor_rect) const;
+    void RenderCursor(const State &state, Vector2 &text_size,
+                      Rectangle &cursor_rect) const;
+    // void RenderBar(const State &state, Vector2 &text_size, Rectangle&
+    // cursor_rect) const;
 
     std::shared_ptr<Container> parent;
 
     Color placeholder_color;
     std::string placeholder;
 
-    Color cursor_color = ORANGE;
+    Color cursor_bg = MAGENTA;
+    Color cursor_fg = WHITE;
 
     CursorType cursor_type;
 

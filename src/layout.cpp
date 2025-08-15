@@ -41,6 +41,7 @@ void Container::SetPos(Vector2 &pos)
 }
 void Container::SetPosX(int x) { this->object.x = x; }
 void Container::SetPosY(int y) { this->object.y = y; }
+void Container::SetBorderThickness(int t) { this->border_thickness = t; };
 
 Vector2 Container::GetPos() const
 {
@@ -50,13 +51,45 @@ Vector2 Container::GetPos() const
 
 int Container::GetPosX() const { return this->object.x; }
 int Container::GetPosY() const { return this->object.y; }
+int Container::GetBorderThickness() const { return this->border_thickness; }
 
 void Container::Render(const State &state) const
 {
     Color c = this->GetColor();
     Color pink = PINK;
     DrawRectangleRec(this->object, this->GetColor());
+
+    this->DrawBorder();
 }
+
+void Container::DrawBorder() const
+{
+    if (this->border_thickness <= 0)
+    {
+        return;
+    }
+
+    const int thickness = this->border_thickness;
+
+    Rectangle vertical_border = {
+        .x = this->object.x,
+        .y = static_cast<float>(thickness + this->object.y),
+        .width = static_cast<float>(thickness),
+        .height = this->object.height - 2 * thickness,
+    };
+
+    DrawRectangleRec(vertical_border, BLACK);
+    vertical_border.x += this->object.width - thickness;
+    DrawRectangleRec(vertical_border, BLACK);
+
+    Rectangle horizantal_border = {.x = static_cast<float>(this->object.x),
+                                   .y = this->object.y,
+                                   .width = this->object.width,
+                                   .height = static_cast<float>(thickness)};
+    DrawRectangleRec(horizantal_border, BLACK);
+    horizantal_border.y += this->object.height - thickness;
+    DrawRectangleRec(horizantal_border, BLACK);
+};
 
 void Container::Update(State &state) {}
 
@@ -88,6 +121,11 @@ TextBox::TextBox(std::string placeholder, std::shared_ptr<Container> parent,
 }
 
 void TextBox::SetCursorType(CursorType type) { this->cursor_type = type; }
+void TextBox::SetCursorForeground(Color color) { this->cursor_fg = color; }
+void TextBox::SetCursorBackground(Color color) { this->cursor_bg = color; }
+
+Color TextBox::GetCursorBackground() const { return this->cursor_bg; }
+Color TextBox::GetCursorForeground() const { return this->cursor_fg; }
 
 void TextBox::SetFont(Font font)
 {
@@ -113,7 +151,8 @@ void TextBox::RenderCursor(const State &state, Vector2 &text_size,
         return;
     }
 
-    cursor_rect.height = this->font_size_literal.y * (1 + CURSOR_MULTIPLIER);
+    cursor_rect.height =
+        this->font_size_literal.y * (1 + 2 * CURSOR_MULTIPLIER);
     cursor_rect.width = this->font_size_literal.x;
     if (this->cursor_type == TextBox::CursorType::Bar)
     {
@@ -125,7 +164,6 @@ void TextBox::RenderCursor(const State &state, Vector2 &text_size,
 
     int x_margin = 40;
     int y_margin = (parent->GetHeight() - text_size.y) / 2;
-    // cursor_rect.y = parent_pos.y + y_margin;
     cursor_rect.y = parent_pos.y + y_margin - CURSOR_MULTIPLIER * text_size.y;
 
     if (this->cursor_pos != this->text_ref.length())
@@ -146,7 +184,10 @@ void TextBox::RenderCursor(const State &state, Vector2 &text_size,
         cursor_rect.x += this->font_config.spacing;
     }
 
-    DrawRectangleRec(cursor_rect, this->cursor_color);
+    DrawRectangleRec(cursor_rect, this->cursor_bg);
+
+    // HACK: Restore y posistion for TextBox::Render function overlap handling
+    cursor_rect.y = parent_pos.y + y_margin;
 }
 
 void TextBox::Render(const State &state) const
@@ -197,11 +238,7 @@ void TextBox::Render(const State &state) const
         char overlapped_char[2] = {write_c_str[this->cursor_pos], '\0'};
         DrawTextEx(font, overlapped_char,
                    (Vector2){cursor_rect.x, cursor_rect.y}, FONT_SIZE,
-                   TEXT_SPACING, WHITE);
-
-        DrawText(TextFormat("OVERLAP", this->cursor_pos),
-                 parent_pos.x + x_margin, parent_pos.y + y_margin * 3,
-                 FONT_SIZE, ORANGE);
+                   TEXT_SPACING, this->cursor_fg);
     }
 }
 

@@ -38,6 +38,7 @@ int main(int argc, char *argv[])
 
     State state;
 
+    SetConfigFlags(FLAG_WINDOW_UNDECORATED | FLAG_BORDERLESS_WINDOWED_MODE);
     InitWindow(0, 0, "Webber");
     SetWindowFocused();
     int monitor = GetCurrentMonitor();
@@ -45,10 +46,9 @@ int main(int argc, char *argv[])
     int monitor_width = GetMonitorWidth(monitor);
     int monitor_height = GetMonitorHeight(monitor);
 
-    int win_width = monitor_width * 0.5;
-    int win_height = monitor_height * 0.2;
+    int win_width;
+    int win_height;
 
-    SetWindowSize(win_width, win_height);
     SetWindowPosition(monitor_width / 4, monitor_height / 2);
 
     Vector2 pos = {static_cast<float>(win_width / 2.0),
@@ -57,25 +57,61 @@ int main(int argc, char *argv[])
 
     bool should_exit = false;
 
-    Rectangle rect = {
-        .x = 0,
-        .y = 0,
-        .width = static_cast<float>(win_width),
-        .height = static_cast<float>(win_height * 0.4),
-    };
+    Rectangle container_rect;
 
+    container_rect.x = 0;
+    container_rect.y = 0;
+
+    if (program.get<std::string>("--type") == "query")
+    {
+        win_width = monitor_width * 0.5;
+        win_height = 60;
+        container_rect.width = static_cast<float>(win_width);
+        container_rect.height = static_cast<float>(win_height);
+    }
+    else
+    {
+        win_width = monitor_width * 0.5;
+        win_height = monitor_width * 0.2;
+        container_rect.width = static_cast<float>(win_width);
+        container_rect.height = static_cast<float>(win_height * 0.4);
+    }
+
+    SetWindowSize(win_width, win_height);
     Webber::TextBoxFontConfig font_config(GetFontDefault(), 30, 1.0f);
 
-    auto TextBoxContainer = std::make_shared<Webber::Container>(rect);
+    auto TextBoxContainer = std::make_shared<Webber::Container>(container_rect);
 
-    TextBoxContainer->SetColor(PINK);
+    Color test_color = {
+        .r = 255,
+        .g = 246,
+        .b = 216,
+        .a = 255,
+    };
+
+    Color placeholder_color = {
+        .r = 127,
+        .g = 111,
+        .b = 26,
+        .a = 255,
+    };
+
+    Color cursor_fg = {255, 246, 216, 255};
+    Color cursor_bg = {160, 127, 0, 255};
+
+    TextBoxContainer->SetColor(test_color);
+    TextBoxContainer->SetBorderThickness(5);
+
     auto TextBox = std::make_shared<Webber::TextBox>(
         "Search", TextBoxContainer, Webber::TextBox::CursorType::Box,
         state.GetQueryRef(), 50, font_config);
+
     TextBox->SetCursorType(Webber::TextBox::CursorType::Bar);
     TextBox->SetMargin(40);
     TextBox->SetColor(BLACK);
-    TextBox->SetPlaceholderColor(GREEN);
+    TextBox->SetPlaceholderColor(placeholder_color);
+    TextBox->SetCursorForeground(cursor_fg);
+    TextBox->SetCursorBackground(cursor_bg);
 
     Webber::Layout Layout;
     Layout.AddComponent(TextBox);
