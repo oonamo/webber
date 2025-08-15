@@ -258,6 +258,9 @@ enum MoveDirection
     RIGHT,
     BEGINNING,
     END,
+
+    PREV_WORD,
+    NEXT_WORD,
 };
 
 static size_t HandleMove(State &state)
@@ -342,6 +345,7 @@ void TextBox::Update(State &state)
         }
     }
 
+    // Allow for repeat polling
     if (!this->text_ref.empty() &&
         (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) &&
         IsKeyPressed(KEY_W))

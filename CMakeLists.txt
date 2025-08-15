@@ -25,6 +25,7 @@ add_executable(Webber
   src/main.cpp
   src/layout.cpp
   src/motions.cpp
+  src/state.cpp
 )
 
 target_link_libraries(Webber raylib opengl32 gdi32 winmm argparse tomlplusplus::tomlplusplus)
