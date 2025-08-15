@@ -65,24 +65,59 @@ private:
     Rectangle object;
 };
 
+struct TextBoxFontConfig
+{
+    TextBoxFontConfig() {}
+    TextBoxFontConfig(Font font, float size, float spacing)
+        : font(font), size(size), spacing(spacing)
+    {
+    }
+    Font font;
+    float size;
+    float spacing;
+};
+
 class TextBox : public Element
 {
 public:
+    enum CursorType
+    {
+        Box,
+        Bar,
+    };
     TextBox(std::string placeholder, std::shared_ptr<Container> parent,
-            std::string &text_ref, int padding);
+            CursorType type, std::string &text_ref, int padding,
+            TextBoxFontConfig font_config);
     void SetPlaceholder(std::string placeholder);
     void SetPlaceholderColor(Color color);
+    void SetFontConfig(TextBoxFontConfig cfg);
+    void SetCursorType(CursorType type);
+
+    virtual void SetFont(Font font) override;
 
     std::string GetPlaceholder();
     void Render(const State &state) const override;
     virtual void Update(State &state) override;
 
+    Color GetCursorColor() const;
+
 private:
-    // void HandleInput();
+    void RenderCursor(const State &state, Vector2 &text_size, Rectangle& cursor_rect) const;
+    // void RenderBar(const State &state, Vector2 &text_size, Rectangle& cursor_rect) const;
+
     std::shared_ptr<Container> parent;
 
     Color placeholder_color;
     std::string placeholder;
+
+    Color cursor_color = ORANGE;
+
+    CursorType cursor_type;
+
+    Vector2 font_size_literal;
+    TextBoxFontConfig font_config;
+    // float font_size;
+    // float font_spacing;
 
     size_t cursor_pos = 0;
     std::string &text_ref;

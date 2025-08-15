@@ -10,6 +10,8 @@ private:
     float _time_of_last_bksp;
     float _time_of_last_move;
     bool _is_complete = false;
+    size_t _cursor_pos;
+    ;
     std::string _active_query;
     std::vector<std::string> _previous_queries;
 
@@ -35,6 +37,7 @@ public:
     void AddToQuery(char c, size_t pos) { _active_query.insert(pos, 1, c); }
     void AddToQuery(std::string s) { _active_query.append(s); }
 
+    // TODO: Handle cursor_pos
     void PopQuery()
     {
         if (!this->_active_query.empty())
@@ -50,6 +53,9 @@ public:
     bool ShouldExit() const { return this->_is_complete; }
 
     bool DidEnter() const { return this->_is_complete; }
+
+    void SetCursorPos(size_t pos) { this->_cursor_pos = pos; }
+    size_t GetCursorPos() const { return this->_cursor_pos; }
 };
 
 #endif // _STATE_H

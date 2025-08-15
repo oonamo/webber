@@ -66,11 +66,16 @@ void TextBox::SetPlaceholder(std::string placeholder)
 }
 std::string TextBox::GetPlaceholder() { return this->placeholder; }
 
+// TODO: Clean up this constructor
 TextBox::TextBox(std::string placeholder, std::shared_ptr<Container> parent,
-                 std::string &text_ref, int padding)
-    : placeholder(placeholder), parent(std::move(parent)), text_ref(text_ref)
+                 TextBox::CursorType cursor, std::string &text_ref, int padding,
+                 TextBoxFontConfig font_config)
+    : placeholder(placeholder), parent(std::move(parent)), text_ref(text_ref),
+      cursor_type(cursor)
 {
     Rectangle this_rect;
+    this->font_config = font_config;
+    this->SetFont(font_config.font);
     this->SetPadding(padding);
 
     this_rect.height = this->parent->GetHeight() - padding;
@@ -82,9 +87,66 @@ TextBox::TextBox(std::string placeholder, std::shared_ptr<Container> parent,
     this->rect = this_rect;
 }
 
+void TextBox::SetCursorType(CursorType type) { this->cursor_type = type; }
+
+void TextBox::SetFont(Font font)
+{
+    Element::SetFont(font);
+    static const char TEST_CHAR = 'T';
+    static const char TEST_STRING[2] = {TEST_CHAR, '\0'};
+    TextBoxFontConfig cfg = this->font_config;
+    this->font_size_literal =
+        MeasureTextEx(font, TEST_STRING, cfg.size, cfg.spacing);
+}
+
 void TextBox::SetPlaceholderColor(Color color)
 {
     this->placeholder_color = color;
+}
+
+void TextBox::RenderCursor(const State &state, Vector2 &text_size,
+                           Rectangle &cursor_rect) const
+{
+    static const float CURSOR_MULTIPLIER = 0.2;
+    if (state.GetQuery().empty())
+    {
+        return;
+    }
+
+    cursor_rect.height = this->font_size_literal.y * (1 + CURSOR_MULTIPLIER);
+    cursor_rect.width = this->font_size_literal.x;
+    if (this->cursor_type == TextBox::CursorType::Bar)
+    {
+        cursor_rect.width *= 0.3;
+    }
+
+    Vector2 parent_pos = this->parent->GetPos();
+    Vector2 cursor_text_len;
+
+    int x_margin = 40;
+    int y_margin = (parent->GetHeight() - text_size.y) / 2;
+    // cursor_rect.y = parent_pos.y + y_margin;
+    cursor_rect.y = parent_pos.y + y_margin - CURSOR_MULTIPLIER * text_size.y;
+
+    if (this->cursor_pos != this->text_ref.length())
+    {
+        std::string cursor_string = this->text_ref.substr(0, this->cursor_pos);
+        cursor_text_len =
+            MeasureTextEx(this->GetFont(), cursor_string.c_str(),
+                          this->font_config.size, this->font_config.spacing);
+        cursor_rect.x = cursor_text_len.x + parent_pos.x + x_margin;
+    }
+    else
+    {
+        cursor_rect.x = parent_pos.x + x_margin + text_size.x;
+    }
+
+    if (this->cursor_type == CursorType::Bar)
+    {
+        cursor_rect.x += this->font_config.spacing;
+    }
+
+    DrawRectangleRec(cursor_rect, this->cursor_color);
 }
 
 void TextBox::Render(const State &state) const
@@ -123,38 +185,14 @@ void TextBox::Render(const State &state) const
     int y_margin = (parent_height - text_size.y) / 2;
     int x_margin = 40;
 
-    if (has_query)
-    {
-        cursor_rect.height = text_size.y;
-        cursor_rect.width = TEXT_SPACING * 10;
-        cursor_rect.y = parent_pos.y + y_margin;
-
-        if (this->cursor_pos != this->text_ref.length())
-        {
-            std::string cursor_string =
-                this->text_ref.substr(0, this->cursor_pos);
-            cursor_text_len = MeasureTextEx(font, cursor_string.c_str(),
-                                            FONT_SIZE, TEXT_SPACING);
-            cursor_rect.x = cursor_text_len.x + parent_pos.x + x_margin;
-            has_overlap = true;
-        }
-        else
-        {
-            cursor_rect.x = parent_pos.x + x_margin + text_size.x;
-        }
-
-        DrawRectangleRec(cursor_rect, ORANGE);
-
-        DrawText(TextFormat("Cursor Pos: %zu", this->cursor_pos),
-                 parent_pos.x + x_margin, parent_pos.y + y_margin * 2,
-                 FONT_SIZE, WHITE);
-    }
+    this->RenderCursor(state, text_size, cursor_rect);
+    has_overlap = this->cursor_pos != this->text_ref.length();
 
     DrawTextEx(font, write_c_str,
                (Vector2){parent_pos.x + x_margin, parent_pos.y + y_margin},
                FONT_SIZE, TEXT_SPACING, color);
 
-    if (has_overlap)
+    if (has_overlap && this->cursor_type == CursorType::Box)
     {
         char overlapped_char[2] = {write_c_str[this->cursor_pos], '\0'};
         DrawTextEx(font, overlapped_char,
@@ -277,7 +315,6 @@ void TextBox::Update(State &state)
     {
         state.ResetMoveTime();
     }
-
 
     if (IsKeyPressed(KEY_ENTER) && !state.GetQueryRef().empty())
     {

@@ -64,11 +64,15 @@ int main(int argc, char *argv[])
         .height = static_cast<float>(win_height * 0.4),
     };
 
+    Webber::TextBoxFontConfig font_config(GetFontDefault(), 30, 1.0f);
+
     auto TextBoxContainer = std::make_shared<Webber::Container>(rect);
 
     TextBoxContainer->SetColor(PINK);
-    auto TextBox = std::make_shared<Webber::TextBox>("Search", TextBoxContainer,
-                                                     state.GetQueryRef(), 50);
+    auto TextBox = std::make_shared<Webber::TextBox>(
+        "Search", TextBoxContainer, Webber::TextBox::CursorType::Box,
+        state.GetQueryRef(), 50, font_config);
+    TextBox->SetCursorType(Webber::TextBox::CursorType::Bar);
     TextBox->SetMargin(40);
     TextBox->SetColor(BLACK);
     TextBox->SetPlaceholderColor(GREEN);
