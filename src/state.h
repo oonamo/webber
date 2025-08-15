@@ -1,6 +1,7 @@
 #ifndef _STATE_H
 #define _STATE_H
 
+#include "raylib.h"
 #include <string>
 #include <vector>
 
@@ -43,6 +44,24 @@ public:
         if (!this->_active_query.empty())
         {
             this->_active_query.pop_back();
+        }
+    }
+    void PopQuery(size_t pos)
+    {
+        if (pos == this->_active_query.length())
+        {
+            TraceLog(LOG_DEBUG, "Removing last character %c",
+                     this->_active_query[this->_active_query.length() - 1]);
+            this->_active_query.pop_back();
+            return;
+        }
+
+        if (!this->_active_query.empty() && pos - 1 >= 0 &&
+            pos - 1 < this->_active_query.length())
+        {
+            TraceLog(LOG_DEBUG, "Removing character %c",
+                     this->_active_query[pos - 1]);
+            this->_active_query.erase(this->_active_query.begin() + pos - 1);
         }
     }
 

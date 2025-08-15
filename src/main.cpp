@@ -143,6 +143,5 @@ int main(int argc, char *argv[])
         OpenURL(web_query.c_str());
     }
 
-    TraceLog(LOG_DEBUG, "deleted last search");
     return 0;
 }

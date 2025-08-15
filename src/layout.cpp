@@ -1,4 +1,5 @@
 #include "layout.h"
+#include "motions.h"
 #include "raylib.h"
 using namespace Webber;
 
@@ -127,27 +128,6 @@ void TextBox::SetPadding(int padding)
     Element::SetPadding(padding);
     UpdateRect();
 }
-// TODO: Clean up this constructor
-// TextBox::TextBox(std::string placeholder, std::shared_ptr<Container> parent,
-//                  TextBox::CursorType cursor, std::string &text_ref, int
-//                  padding, TextBoxFontConfig font_config)
-//     : placeholder(placeholder), parent(std::move(parent)),
-//     text_ref(text_ref),
-//       cursor_type(cursor)
-// {
-//     Rectangle this_rect;
-//     this->font_config = font_config;
-//     this->SetFont(font_config.font);
-//     // this->SetPadding(padding);
-//
-//     this_rect.height = this->parent->GetHeight() - padding;
-//     this_rect.width = this->parent->GetWidth() - padding;
-//
-//     this_rect.x = this->parent->GetPosX() + padding;
-//     this_rect.y = this->parent->GetPosY() + padding;
-//
-//     this->rect = this_rect;
-// }
 
 void TextBox::SetCursorType(CursorType type) { this->cursor_type = type; }
 void TextBox::SetCursorForeground(Color color) { this->cursor_fg = color; }
@@ -316,37 +296,49 @@ void TextBox::Update(State &state)
     // TODO: Should this be done last?
     while ((cur_key = GetCharPressed()) != 0)
     {
-        state.AddToQuery(static_cast<char>(cur_key), this->cursor_pos);
-        this->cursor_pos++;
+        if (cur_key != '.')
+        {
+            state.AddToQuery(static_cast<char>(cur_key), this->cursor_pos);
+            this->cursor_pos++;
+        }
     }
 
-    if ((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) &&
+    if (IsKeyPressed(KEY_PERIOD))
+    {
+        TraceLog(LOG_DEBUG, "Current char: %c, pos %zu",
+                 this->text_ref[this->cursor_pos - 1], this->cursor_pos);
+    }
+
+    if (!this->text_ref.empty() &&
+        (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) &&
         IsKeyPressed(KEY_W))
     {
-        auto const index_of_last_space = this->text_ref.find_last_of(' ');
+        auto start_of_cword =
+            find_beginning_cword_or_prev(this->text_ref, this->cursor_pos - 1);
+        size_t start;
+        size_t end = this->cursor_pos - 1;
 
-        if (index_of_last_space != std::string::npos)
+        if (start_of_cword == std::string::npos)
         {
-            this->text_ref.erase(text_ref.begin() + index_of_last_space,
-                                 text_ref.end());
-            this->cursor_pos = index_of_last_space;
+            start = 0;
         }
         else
         {
-            this->text_ref.clear();
-            this->cursor_pos = 0;
+            start = start_of_cword;
         }
+
+        this->text_ref.erase(start, end - start + 1);
+        this->cursor_pos = start;
     }
 
     if ((IsKeyPressedRepeat(KEY_BACKSPACE) &&
          state.GetBKSPTime() > BKSP_POLL_REPEAT) ||
         IsKeyPressed(KEY_BACKSPACE))
-
     {
         state.ResetBKSPTime();
-        state.PopQuery();
         if (this->cursor_pos != 0)
         {
+            state.PopQuery(this->cursor_pos);
             this->cursor_pos--;
         }
     }
