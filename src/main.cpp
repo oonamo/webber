@@ -1,11 +1,11 @@
 #include "raylib.h"
 #include "state.h"
 
+#include "config.h"
 #include "layout.h"
 #include <argparse/argparse.hpp>
 #include <exception>
 #include <memory>
-#include <toml++/toml.hpp>
 
 #define INIT_QUERY_CAP 20
 
@@ -15,22 +15,57 @@
 
 #define DEFAULT_QUERY "https://www.google.com/search?&q="
 
+#define CONFIG_FILE "./resources/config.conf"
+
 int main(int argc, char *argv[])
 {
-    argparse::ArgumentParser program(PROG_NAME);
-    program.add_argument("--type")
-        .required()
-        .help("Type of search")
-        .metavar("TYPE");
+    // argparse::ArgumentParser program(PROG_NAME);
+    // program.add_argument("--type")
+    //     .required()
+    //     .help("Type of search")
+    //     .metavar("TYPE");
+    //
+    // try
+    // {
+    //     program.parse_args(argc, argv);
+    // }
+    // catch (const std::exception &err)
+    // {
+    //     std::cerr << err.what() << std::endl;
+    //     std::cerr << program;
+    //     std::exit(1);
+    // }
+
+    Config config(CONFIG_FILE);
+
+    Color cursor_bg;
+    Color cursor_fg;
+    Color background_color;
+    Color placeholder_color;
+    std::string placeholder_text;
+    int border_thickness;
+    Color search_text_color;
+    Color border_color;
 
     try
     {
-        program.parse_args(argc, argv);
+        cursor_bg = config.GetValue<Color>("cursor_bg");
+        cursor_fg = config.GetValue<Color>("cursor_fg");
+        background_color = config.GetValue<Color>("background_color");
+        placeholder_color = config.GetValue<Color>("placeholder_color");
+        placeholder_text = config.GetValue<std::string>("placeholder_text");
+        border_thickness = config.GetValue<int>("border_thickness");
+        search_text_color = config.GetValue<Color>("search_text_color");
+        border_color = config.GetValue<Color>("border_color");
     }
-    catch (const std::exception &err)
+    catch (std::bad_any_cast const &ex)
     {
-        std::cerr << err.what() << std::endl;
-        std::cerr << program;
+        std::cerr << ex.what() << std::endl;
+        std::exit(1);
+    }
+    catch (std::bad_variant_access const &ex)
+    {
+        std::cerr << ex.what() << std::endl;
         std::exit(1);
     }
 
@@ -62,53 +97,37 @@ int main(int argc, char *argv[])
     container_rect.x = 0;
     container_rect.y = 0;
 
-    if (program.get<std::string>("--type") == "query")
-    {
-        win_width = monitor_width * 0.5;
-        win_height = 60;
-        container_rect.width = static_cast<float>(win_width);
-        container_rect.height = static_cast<float>(win_height);
-    }
-    else
-    {
-        win_width = monitor_width * 0.5;
-        win_height = monitor_width * 0.2;
-        container_rect.width = static_cast<float>(win_width);
-        container_rect.height = static_cast<float>(win_height * 0.4);
-    }
+    // if (program.get<std::string>("--type") == "query")
+    // {
+    win_width = monitor_width * 0.5;
+    win_height = 60;
+    container_rect.width = static_cast<float>(win_width);
+    container_rect.height = static_cast<float>(win_height);
+    // }
+    // else
+    // {
+    //     win_width = monitor_width * 0.5;
+    //     win_height = monitor_width * 0.2;
+    //     container_rect.width = static_cast<float>(win_width);
+    //     container_rect.height = static_cast<float>(win_height * 0.4);
+    // }
 
     SetWindowSize(win_width, win_height);
     Webber::TextBoxFontConfig font_config(GetFontDefault(), 30, 1.0f);
 
     auto TextBoxContainer = std::make_shared<Webber::Container>(container_rect);
 
-    Color test_color = {
-        .r = 255,
-        .g = 246,
-        .b = 216,
-        .a = 255,
-    };
-
-    Color placeholder_color = {
-        .r = 127,
-        .g = 111,
-        .b = 26,
-        .a = 255,
-    };
-
-    Color cursor_fg = {255, 246, 216, 255};
-    Color cursor_bg = {160, 127, 0, 255};
-
-    TextBoxContainer->SetColor(test_color);
-    TextBoxContainer->SetBorderThickness(5);
+    TextBoxContainer->SetColor(background_color);
+    TextBoxContainer->SetBorderThickness(border_thickness);
+    TextBoxContainer->SetBorderColor(border_color);
 
     auto TextBox = std::make_shared<Webber::TextBox>(
-        TextBoxContainer, font_config, state.GetQueryRef(), "Search");
+        TextBoxContainer, font_config, state.GetQueryRef(), placeholder_text);
 
     TextBox->SetPadding(50);
     TextBox->SetCursorType(Webber::TextBox::CursorType::Bar);
     TextBox->SetMargin(40);
-    TextBox->SetColor(BLACK);
+    TextBox->SetColor(search_text_color);
     TextBox->SetPlaceholderColor(placeholder_color);
     TextBox->SetCursorForeground(cursor_fg);
     TextBox->SetCursorBackground(cursor_bg);

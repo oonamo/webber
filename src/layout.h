@@ -52,6 +52,7 @@ public:
     void SetPosX(int x);
     void SetPosY(int y);
     void SetBorderThickness(int t);
+    void SetBorderColor(Color color);
 
     // virtual void SetPadding(int padding) override {}
     // virtual void SetMargin(int margin) override {}
@@ -62,11 +63,14 @@ public:
     int GetPosX() const;
     int GetPosY() const;
     int GetBorderThickness() const;
+    Color GetBorderColor() const;
 
 private:
     void DrawBorder() const;
 
     int border_thickness;
+    Color border_color;
+
     Rectangle object;
 };
 
@@ -98,6 +102,7 @@ public:
     void SetCursorType(CursorType type);
     void SetCursorForeground(Color color);
     void SetCursorBackground(Color color);
+    void SetBorderColor(Color color);
 
     virtual void SetFont(Font font) override;
     virtual void SetPadding(int padding) override;
@@ -121,6 +126,8 @@ private:
 
     Color cursor_bg = MAGENTA;
     Color cursor_fg = WHITE;
+
+    Color border_color = BLACK;
 
     CursorType cursor_type;
 

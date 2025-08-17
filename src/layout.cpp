@@ -43,6 +43,7 @@ void Container::SetPos(Vector2 &pos)
 void Container::SetPosX(int x) { this->object.x = x; }
 void Container::SetPosY(int y) { this->object.y = y; }
 void Container::SetBorderThickness(int t) { this->border_thickness = t; };
+void Container::SetBorderColor(Color color) { this->border_color = color; }
 
 Vector2 Container::GetPos() const
 {
@@ -53,6 +54,7 @@ Vector2 Container::GetPos() const
 int Container::GetPosX() const { return this->object.x; }
 int Container::GetPosY() const { return this->object.y; }
 int Container::GetBorderThickness() const { return this->border_thickness; }
+Color Container::GetBorderColor() const { return this->border_color; }
 
 void Container::Render(const State &state) const
 {
@@ -79,17 +81,17 @@ void Container::DrawBorder() const
         .height = this->object.height - 2 * thickness,
     };
 
-    DrawRectangleRec(vertical_border, BLACK);
+    DrawRectangleRec(vertical_border, this->border_color);
     vertical_border.x += this->object.width - thickness;
-    DrawRectangleRec(vertical_border, BLACK);
+    DrawRectangleRec(vertical_border, this->border_color);
 
     Rectangle horizantal_border = {.x = static_cast<float>(this->object.x),
                                    .y = this->object.y,
                                    .width = this->object.width,
                                    .height = static_cast<float>(thickness)};
-    DrawRectangleRec(horizantal_border, BLACK);
+    DrawRectangleRec(horizantal_border, this->border_color);
     horizantal_border.y += this->object.height - thickness;
-    DrawRectangleRec(horizantal_border, BLACK);
+    DrawRectangleRec(horizantal_border, this->border_color);
 };
 
 void Container::Update(State &state) {}
@@ -207,18 +209,18 @@ void TextBox::Render(const State &state) const
     Rectangle cursor_rect;
 
     std::string write_text;
-    Color color;
+    Color text_color;
     bool has_query = !this->text_ref.empty();
 
     if (!has_query)
     {
         write_text = this->placeholder;
-        color = this->placeholder_color;
+        text_color = this->placeholder_color;
     }
     else
     {
         write_text = state.GetQuery();
-        color = this->GetColor();
+        text_color = this->GetColor();
     }
 
     Vector2 parent_pos = parent->GetPos();
@@ -240,7 +242,7 @@ void TextBox::Render(const State &state) const
 
     DrawTextEx(font, write_c_str,
                (Vector2){parent_pos.x + x_margin, parent_pos.y + y_margin},
-               FONT_SIZE, TEXT_SPACING, color);
+               FONT_SIZE, TEXT_SPACING, text_color);
 
     if (has_overlap && this->cursor_type == CursorType::Box)
     {
