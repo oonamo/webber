@@ -42,19 +42,14 @@ public:
         }
 
         std::string value = Parser::remove_quotes(raw_value.value());
-        std::cout << "value = " << value << std::endl;
 
         if constexpr (std::is_same_v<T, std::string>)
         {
-            std::cout << "returning value" << std::endl;
             return value;
         }
         else if constexpr (std::is_same_v<T, Color>)
         {
-            std::cout << "Converting to Color struct!" << std::endl;
-            std::cout << "value = " << value << std::endl;
             Color ret = Parser::HexToColor(value);
-            std::cout << "Done!" << std::endl;
             return ret;
         }
         else if constexpr (std::is_same_v<T, int>)

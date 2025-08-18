@@ -13,9 +13,10 @@ class Config
 public:
     Config(const std::string &config_path);
 
+    static std::string GetConfigPath();
+
     template <typename T> T GetValue(std::string key)
     {
-        std::cout << "Getting " << key << std::endl;
         auto parsed_value = this->parser.GetValue<T>(key);
         if (std::holds_alternative<Parser::Error>(parsed_value))
         {

@@ -1,11 +1,15 @@
-#include "raylib.h"
-#include "state.h"
-
-#include "config.h"
-#include "layout.h"
 #include <argparse/argparse.hpp>
 #include <exception>
 #include <memory>
+
+#ifdef WEBBER_USE_DEV_PATHS
+#define WEBBER_DEV_CONFIG_FILE "./resources/config.conf"
+#endif
+
+#include "config.h"
+#include "layout.h"
+#include "raylib.h"
+#include "state.h"
 
 #define INIT_QUERY_CAP 20
 
@@ -14,8 +18,6 @@
 #define PROG_NAME "Webber"
 
 #define DEFAULT_QUERY "https://www.google.com/search?&q="
-
-#define CONFIG_FILE "./resources/config.conf"
 
 int main(int argc, char *argv[])
 {
@@ -36,7 +38,8 @@ int main(int argc, char *argv[])
     //     std::exit(1);
     // }
 
-    Config config(CONFIG_FILE);
+    std::string config_path = Config::GetConfigPath();
+    Config config(config_path);
 
     Color cursor_bg;
     Color cursor_fg;

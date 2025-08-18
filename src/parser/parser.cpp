@@ -7,18 +7,15 @@
 
 Color Parser::HexToColor(const std::string &hex_string)
 {
-    std::cout << "hex string =" << hex_string << std::endl;
     std::string cpy = hex_string;
     if (cpy.at(0) == '#')
     {
         cpy.erase(0, 1);
     }
-    std::cout << "str= '" << cpy << "'" << std::endl;
 
     Color c;
 
     unsigned int hex_code = std::stoi(cpy.c_str(), nullptr, 16);
-    std::cout << "hex=" << std::hex << hex_code << std::dec << std::endl;
 
     c.r = (unsigned char)((hex_code >> 16) & 0xFF);
     c.g = (unsigned char)((hex_code >> 8) & 0xFF);
